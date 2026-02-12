@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments List - Teacher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5em;
+        }
+
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            transition: opacity 0.3s;
+        }
+
+        .navbar-links a:hover {
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <h1>📋 My Assignments</h1>
+    <div class="navbar-links">
+        <a href="/teacher/dashboard">Dashboard</a>
+        <a href="/teacher/students">Students</a>
+        <a href="/teacher/assignments">Assignments</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2>All Assignments</h2>
+            <a href="/teacher/assignment/new" class="btn btn-primary">+ Create Assignment</a>
+        </div>
+
+        <div th:if="${assignments.empty}" class="empty-state">
+            <p>No assignments yet. Create your first assignment!</p>
+        </div>
+
+        <table th:if="${!assignments.empty}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Student</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Grade</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${assignments}">
+                <td th:text="${assignment.id}">1</td>
+                <td th:text="${assignment.title}">Assignment Title</td>
+                <td th:text="${assignment.student.fullName}">Student Name</td>
+                <td th:text="${#temporals.format(assignment.deadline, 'dd MMM yyyy')}">01 Jan 2026</td>
+                <td>
+                    <span th:if="${assignment.completed}" class="badge badge-success">Completed</span>
+                    <span th:if="${assignment.overdue and !assignment.completed}" class="badge badge-danger">Overdue</span>
+                    <span th:if="${!assignment.completed and !assignment.overdue}" class="badge badge-warning">Pending</span>
+                </td>
+                <td>
+                    <span th:if="${assignment.grade != null}" th:text="${assignment.grade + '/100'}">95/100</span>
+                    <span th:if="${assignment.grade == null}" class="badge badge-warning">Not graded</span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a th:href="@{/teacher/assignment/grade/{id}(id=${assignment.id})}"
+                           class="btn btn-info">Grade</a>
+                        <a th:href="@{/teacher/assignment/edit/{id}(id=${assignment.id})}"
+                           class="btn btn-warning">Edit</a>
+                        <a th:href="@{/teacher/assignment/delete/{id}(id=${assignment.id})}"
+                           class="btn btn-danger"
+                           onclick="return confirm('Are you sure?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

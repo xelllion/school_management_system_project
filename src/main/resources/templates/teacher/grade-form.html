@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Assignment - Teacher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5em;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .assignment-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .assignment-info p {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .assignment-info strong {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #28a745;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <h1>📊 Grade Assignment</h1>
+</nav>
+
+<div class="container">
+    <h2>Grade Assignment</h2>
+
+    <div class="assignment-info">
+        <p><strong>Title:</strong> <span th:text="${assignment.title}">Assignment Title</span></p>
+        <p><strong>Student:</strong> <span th:text="${assignment.student.fullName}">Student Name</span></p>
+        <p><strong>Deadline:</strong> <span th:text="${#temporals.format(assignment.deadline, 'dd MMM yyyy')}">01 Jan 2026</span></p>
+        <p><strong>Status:</strong>
+            <span th:if="${assignment.completed}" class="badge badge-success">Completed</span>
+            <span th:if="${!assignment.completed}" class="badge badge-warning">Not Completed</span>
+        </p>
+        <p><strong>Current Grade:</strong>
+            <span th:if="${assignment.grade != null}" th:text="${assignment.grade + '/100'}">95/100</span>
+            <span th:if="${assignment.grade == null}">Not graded yet</span>
+        </p>
+    </div>
+
+    <form th:action="@{/teacher/assignment/grade/{id}(id=${assignment.id})}" method="post">
+        <div class="form-group">
+            <label for="grade">Grade (0-100):</label>
+            <input type="number" id="grade" name="grade" min="0" max="100"
+                   th:value="${assignment.grade}" required>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Save Grade</button>
+            <a href="/teacher/assignments" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

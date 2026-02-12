@@ -1,4 +1,7 @@
 package com.example.school_management_system_project.entity;
 
-public class Role {
+public enum Role {
+    ADMIN,
+    TEACHER,
+    STUDENT
 }
